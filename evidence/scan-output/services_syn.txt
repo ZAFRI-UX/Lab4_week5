@@ -1,0 +1,11 @@
+# Nmap 7.991 scan initiated Wed Nov 18 16:21:09 2026 as: /usr/lib/nmap/nmap -sS -Pn --reason -p 80,443,8080 -oN services_syn.txt 192.168.56.104
+Unable to determine any DNS servers. . Falling back to --system-dns. Specify valid servers with --dns-servers
+Nmap scan report for 192.168.56.104
+Host is up, received user-set.
+
+PORT     STATE    SERVICE    REASON
+80/tcp   filtered http       no-response
+443/tcp  filtered https      no-response
+8080/tcp filtered http-proxy no-response
+
+# Nmap done at Wed Nov 18 16:21:12 2026 -- 1 IP address (1 host up) scanned in 3.09 seconds
