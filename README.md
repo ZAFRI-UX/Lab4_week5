@@ -12,11 +12,11 @@
 
 This report covers **five active footprinting activities**, each with its own evidence and explanation:
 
-1. **Host discovery scanning** (`nmap -sn`) — Section 3.2–3.3
-2. **Service/version detection scanning** (`nmap -sV`) — Section 4.1 and Section 4.3
-3. **Scan-type comparison** (`-sT` connect scan vs `-sS` SYN scan vs `-sV` version scan) — Section 4.2
-4. **Banner grabbing via HTTP** (`curl -I`) — Section 4.1 and Section 4.4
-5. **Cross-host verification from a second machine** (ping, `Test-NetConnection`, `curl.exe` from a Windows host) — Section 4.4
+1. **Host discovery scanning** (`nmap -sn`) - Section 3.2-3.3
+2. **Service/version detection scanning** (`nmap -sV`) - Section 4.1 and Section 4.3
+3. **Scan-type comparison** (`-sT` connect scan vs `-sS` SYN scan vs `-sV` version scan) - Section 4.2
+4. **Banner grabbing via HTTP** (`curl -I`) - Section 4.1 and Section 4.4
+5. **Cross-host verification from a second machine** (ping, `Test-NetConnection`, `curl.exe` from a Windows host) - Section 4.4
 
 ## 1. Objective and Scope
 
@@ -53,7 +53,7 @@ Then I pulled the DVWA image and started it with port 80 published, so it's reac
 ![Figure 5: docker run dvwa and docker ps showing it Up](evidence/fig05-docker-run-dvwa-ps.png)
 *Figure 5: `sudo docker run -d -p 80:80 --name dvwa vulnerables/web-dvwa`, then `docker ps`: container dvwa is Up with `0.0.0.0:80->80/tcp`*
 
-> **Important:** the attacker and the target are the same machine here, which limits how far these results apply elsewhere — see Section 5 (Limitations).
+> **Important:** the attacker and the target are the same machine here, which limits how far these results apply elsewhere - see Section 5 (Limitations).
 
 ## 3. Part 2: Own Host and Discovered Hosts
 
@@ -64,26 +64,26 @@ At the start, `eth1` had the address `10.0.3.15/24` with gateway `10.0.3.2` (a N
 ![Figure 6: ip -br addr and ip route showing eth1=10.0.3.15/24, eth0 no IPv4](evidence/fig06-ip-br-addr-route-initial.png)
 *Figure 6: `ip -br addr` and `ip route`: eth1 = 10.0.3.15/24, default via 10.0.3.2; eth0 has no IPv4 address*
 
-### 3.2 Active Footprinting Activity 1a — Host discovery (false positive)
+### 3.2 Active Footprinting Activity 1a - Host discovery (false positive)
 
-I first ran `nmap -sn` (a host discovery scan) on `192.168.56.0/24`, the example range from the slides. At that point Kali had no address on that range at all. Nmap reported **all 256 addresses as up**, including `.0` and `.255`, with response times bouncing between `0.0002s` and `0.77s`. A /24 range can't actually have 256 real hosts — the probes most likely went out through the NAT gateway, and something along the way answered for every address.
+I first ran `nmap -sn` (a host discovery scan) on `192.168.56.0/24`, the example range from the slides. At that point Kali had no address on that range at all. Nmap reported **all 256 addresses as up**, including `.0` and `.255`, with response times bouncing between `0.0002s` and `0.77s`. A /24 range can't actually have 256 real hosts - the probes most likely went out through the NAT gateway, and something along the way answered for every address.
 
-![Figure 7: nmap -sn on the wrong range — every address reports Host is up](evidence/fig07-nmap-sn-wrong-range-all-up.png)
+![Figure 7: nmap -sn on the wrong range - every address reports Host is up](evidence/fig07-nmap-sn-wrong-range-all-up.png)
 *Figure 7: `nmap -sn 192.168.56.0/24` from a host with no address on that subnet: every address reports "Host is up"*
 
-![Figure 8: 256 hosts up in 43.62 seconds — implausible result](evidence/fig08-nmap-sn-256-hosts-43sec.png)
+![Figure 8: 256 hosts up in 43.62 seconds - implausible result](evidence/fig08-nmap-sn-256-hosts-43sec.png)
 *Figure 8: End of the same scan: "256 IP addresses (256 hosts up) scanned in 43.62 seconds", an implausible result*
 
-This is a **false positive**, so it wasn't used as real evidence. I've kept it here because it shows why you need to double-check a scan's range against your own address before trusting the result — the corrected scan in Section 3.3 below is what I actually used.
+This is a **false positive**, so it wasn't used as real evidence. I've kept it here because it shows why you need to double-check a scan's range against your own address before trusting the result - the corrected scan in Section 3.3 below is what I actually used.
 
-### 3.3 Active Footprinting Activity 1b — Host discovery (correct range)
+### 3.3 Active Footprinting Activity 1b - Host discovery (correct range)
 
 I activated `eth0` on the host-only network using `nmcli`, which gave it the address `192.168.56.104/24`.
 
 ![Figure 9: nmcli connects eth0, giving 192.168.56.104/24](evidence/fig09-nmcli-connect-eth0-192-168-56-104.png)
 *Figure 9: `sudo nmcli device connect eth0`: eth0 is now 192.168.56.104/24*
 
-With `eth0` on the right network, `nmap -sn` found **3 of 256 addresses up** — a result that actually makes sense and confirms the earlier 256-host result was wrong.
+With `eth0` on the right network, `nmap -sn` found **3 of 256 addresses up** - a result that actually makes sense and confirms the earlier 256-host result was wrong.
 
 ![Figure 10: nmap -sn on the correct range finds 3 hosts up](evidence/fig10-nmap-sn-correct-range-3-hosts.png)
 *Figure 10: `nmap -sn 192.168.56.0/24` from the host-only interface: 3 hosts up (.1, .100, .104)*
@@ -94,23 +94,23 @@ With `eth0` on the right network, `nmap -sn` found **3 of 256 addresses up** —
 | 192.168.56.100 | VirtualBox DHCP server | VirtualBox MAC prefix 08:00:27 (Oracle); usual DHCP address in this range |
 | 192.168.56.104 | My own Kali VM (and DVWA) | Matches `ip -br addr`; Nmap shows no MAC for the machine it's running on |
 
-These roles are just guesses based on MAC prefixes and typical addresses — not confirmed. No separate target host showed up because DVWA runs on Kali itself.
+These roles are just guesses based on MAC prefixes and typical addresses - not confirmed. No separate target host showed up because DVWA runs on Kali itself.
 
 ## 4. Part 3: Services and Interpretation
 
-### 4.1 Active Footprinting Activity 2a — First service scans
+### 4.1 Active Footprinting Activity 2a - First service scans
 
-I ran a `curl`, a discovery scan, and a few `-sV` scans together against `192.168.56.104`. The `curl` output returned `302 Found` to `login.php` with `Server: Apache/2.4.25 (Debian)` — that's direct **banner grabbing** evidence (Activity 4). The discovery scan again found 3 hosts. But the `-sV` scans of `192.168.56.104` reported ports 80, 443 and 8080 as **filtered** — a port that answers an HTTP request can't actually be filtered, so this contradicts the curl result above.
+I ran a `curl`, a discovery scan, and a few `-sV` scans together against `192.168.56.104`. The `curl` output returned `302 Found` to `login.php` with `Server: Apache/2.4.25 (Debian)` - that's direct **banner grabbing** evidence (Activity 4). The discovery scan again found 3 hosts. But the `-sV` scans of `192.168.56.104` reported ports 80, 443 and 8080 as **filtered** - a port that answers an HTTP request can't actually be filtered, so this contradicts the curl result above.
 
 ![Figure 11: curl banner grab and conflicting first scans](evidence/fig11-curl-and-first-scans-conflict.png)
 *Figure 11: curl -I http://192.168.56.104 (302 to login.php, Apache/2.4.25 Debian) and the first scans: discovery shows 3 hosts; -sV reports 80/tcp filtered*
 
-![Figure 12: remaining first-run output — all filtered](evidence/fig12-first-run-all-filtered.png)
+![Figure 12: remaining first-run output - all filtered](evidence/fig12-first-run-all-filtered.png)
 *Figure 12: Remaining first-run output: 80, 443 and 8080 all reported as filtered, contradicting the curl result*
 
 To settle this, I compared scan types directly instead of trusting either result on its own (see Section 4.2).
 
-### 4.2 Active Footprinting Activity 3 — Comparing scan types
+### 4.2 Active Footprinting Activity 3 - Comparing scan types
 
 I ran a TCP connect scan (`-sT`), a SYN scan (`-sS`), and a version scan (`-sV`) on loopback (`127.0.0.1`), each with `--reason`, saving each to its own file.
 
@@ -120,14 +120,14 @@ I ran a TCP connect scan (`-sT`), a SYN scan (`-sS`), and a version scan (`-sV`)
 | Scan | Result | Interpretation |
 |---|---|---|
 | `-sT -Pn` on 192.168.56.104 | 80 open (syn-ack); 443 and 8080 closed (conn-refused) | **Trusted:** matches curl and shows real replies |
-| `-sS -Pn` on 192.168.56.104 | 80, 443, 8080 all filtered (no-response) | **Not trusted:** raw probes to the machine's own IP get no visible reply — a scanning artifact, not a real firewall |
+| `-sS -Pn` on 192.168.56.104 | 80, 443, 8080 all filtered (no-response) | **Not trusted:** raw probes to the machine's own IP get no visible reply - a scanning artifact, not a real firewall |
 | `-sV` on 127.0.0.1 | 80 open, Apache httpd 2.4.25 (Debian) | **Trusted for the version**; scanned on loopback, not on 192.168.56.104 |
 
 This clears up the conflict from Section 4.1: the `-sT` connect scan is the one to trust, and the earlier "filtered" readings from `-sS` were just an artifact of scanning the machine's own address, not a real firewall.
 
-### 4.3 Active Footprinting Activity 2b — Final service scan
+### 4.3 Active Footprinting Activity 2b - Final service scan
 
-The final scan combines a connect scan with version detection on the target address. It shows port 80 open with Apache httpd 2.4.25 (Debian), and ports 443/8080 closed, with the reason for each — saved as `services_final.txt`, timestamp `2026-11-18 16:22 -0500`.
+The final scan combines a connect scan with version detection on the target address. It shows port 80 open with Apache httpd 2.4.25 (Debian), and ports 443/8080 closed, with the reason for each - saved as `services_final.txt`, timestamp `2026-11-18 16:22 -0500`.
 
 ```
 nmap -sT -sV -Pn --reason -p 80,443,8080 192.168.56.104
@@ -138,22 +138,22 @@ nmap -sT -sV -Pn --reason -p 80,443,8080 192.168.56.104
 
 A repeat scan at 16:29 gave the same result for port 80.
 
-![Figure 15: Repeat scan at 16:29 — same result](evidence/fig15-repeat-scan-1629-80-open.png)
+![Figure 15: Repeat scan at 16:29 - same result](evidence/fig15-repeat-scan-1629-80-open.png)
 *Figure 15: Repeat scan, 2026-11-18 16:29 -0500: nmap -sT -sV -Pn -p 80 192.168.56.104 reports 80/tcp open, Apache httpd 2.4.25 (Debian)*
 
-At 16:31 I checked the container again with `sudo docker ps` — still Up after 15 minutes — and ran the same scan again, same result. Three separate runs (16:22, 16:29, 16:31), all consistent.
+At 16:31 I checked the container again with `sudo docker ps` - still Up after 15 minutes - and ran the same scan again, same result. Three separate runs (16:22, 16:29, 16:31), all consistent.
 
 ![Figure 16: docker ps still up and third repeat scan at 16:31](evidence/fig16-docker-ps-repeat-scan-1631-80-open.png)
 *Figure 16: sudo docker ps (dvwa Up 15 minutes, port 80 published) and nmap -sT -sV -Pn -p 80 192.168.56.104 at 16:31 -0500: 80/tcp open, Apache httpd 2.4.25 (Debian)*
 
-### 4.4 Active Footprinting Activity 5 — Check from a separate machine (Windows host)
+### 4.4 Active Footprinting Activity 5 - Check from a separate machine (Windows host)
 
 All the Nmap scans so far ran on Kali itself, so to get an independent view I also tested from the Windows host, `192.168.56.1`, on the same host-only network.
 
 ![Figure 17: Windows ping to the target succeeds](evidence/fig17-windows-ping-ttl64.png)
-*Figure 17: Windows host: ping 192.168.56.104 — 3 of 4 replies, TTL=64, average 0 ms*
+*Figure 17: Windows host: ping 192.168.56.104 - 3 of 4 replies, TTL=64, average 0 ms*
 
-Nmap isn't installed on Windows, so I used PowerShell's `Test-NetConnection` instead — it connected to port 80 (`TcpTestSucceeded: True`), matching the Nmap result from Kali. Port 443 failed, which also matches.
+Nmap isn't installed on Windows, so I used PowerShell's `Test-NetConnection` instead - it connected to port 80 (`TcpTestSucceeded: True`), matching the Nmap result from Kali. Port 443 failed, which also matches.
 
 ![Figure 18: Test-NetConnection port 80 succeeds, 443 fails](evidence/fig18-windows-testnetconnection-port80-443.png)
 *Figure 18: Windows PowerShell: Test-NetConnection 192.168.56.104 -Port 80 succeeds; -Port 443 fails (source 192.168.56.1)*
@@ -163,12 +163,12 @@ Port 8080 was tested the same way and also failed, matching the closed result fr
 ![Figure 19: Test-NetConnection port 8080 fails](evidence/fig19-windows-testnetconnection-port8080-fail.png)
 *Figure 19: Windows PowerShell: Test-NetConnection 192.168.56.104 -Port 8080 fails (source 192.168.56.1, ping succeeds)*
 
-Finally, `curl.exe` from the Windows Command Prompt returned the same `302 Found` / Apache banner as Kali did — a second, independent view of that banner from another machine (not independent proof of the version though, since it's reading the same banner).
+Finally, `curl.exe` from the Windows Command Prompt returned the same `302 Found` / Apache banner as Kali did - a second, independent view of that banner from another machine (not independent proof of the version though, since it's reading the same banner).
 
 ![Figure 20: curl.exe from Windows returns the same banner](evidence/fig20-windows-curlexe-302-found.png)
 *Figure 20: Windows Command Prompt: curl.exe -I http://192.168.56.104 returns 302 Found to login.php, Server: Apache/2.4.25 (Debian), Date 18 Nov 2026 21:41:01 GMT*
 
-**Limits of this check:** `Test-NetConnection` only tells you whether a TCP connection goes through — it doesn't identify the service or version, and a failed connection can't tell closed from filtered.
+**Limits of this check:** `Test-NetConnection` only tells you whether a TCP connection goes through - it doesn't identify the service or version, and a failed connection can't tell closed from filtered.
 
 ### 4.5 Findings
 
@@ -178,7 +178,7 @@ Finally, `curl.exe` from the Windows Command Prompt returned the same `302 Found
 | 443/tcp | closed | https | Figure 14 (conn-refused); Windows check in Figure 18 (connection failed) | High |
 | 8080/tcp | closed | http-proxy | Figure 14 (conn-refused); Windows check in Figure 19 (connection failed) | High |
 
-**Interpretation:** there's a web server open on port 80 that redirects to a login page. Two other common web ports (443, 8080) aren't listening. Apache 2.4.25 looks old, so in a real environment it should be checked against patch records. The version is only a hint from the banner, not a confirmed vulnerability — nothing here is called "confirmed" without further checking.
+**Interpretation:** there's a web server open on port 80 that redirects to a login page. Two other common web ports (443, 8080) aren't listening. Apache 2.4.25 looks old, so in a real environment it should be checked against patch records. The version is only a hint from the banner, not a confirmed vulnerability - nothing here is called "confirmed" without further checking.
 
 ### 4.6 Saved scan output files
 
@@ -193,21 +193,21 @@ All raw files are in [`evidence/scan-output/`](evidence/scan-output/).
 
 ## 5. Part 4: Limitations and Risks
 
-- The attacker and target are the same machine (DVWA in Docker on Kali), so there's no real network path between them — firewall/filtering behaviour isn't like a separate host. The Windows check (Section 4.4) helps a bit, but only for ports 80, 443 and 8080.
+- The attacker and target are the same machine (DVWA in Docker on Kali), so there's no real network path between them - firewall/filtering behaviour isn't like a separate host. The Windows check (Section 4.4) helps a bit, but only for ports 80, 443 and 8080.
 - The SYN scan reported everything filtered, while the connect scan and curl showed port 80 open. Raw probes to the machine's own address are unreliable, so I treated this as a scanning artifact, not proof of a firewall.
 - The first discovery scan (256 hosts up) was a false positive, caused by scanning a range the machine had no address on. Always check results against your own `ip addr` and `ip route`.
 - The roles of `.1` and `.100` are guesses based on MAC prefixes and common addresses, not confirmed.
 - Only ports 80, 443 and 8080 were scanned, so other services aren't ruled out. `nmap -sV` can miss or mislabel a service.
-- Version info comes from banners, which can be faked, hidden, or out of date — it suggests exposure but doesn't confirm a vulnerability.
+- Version info comes from banners, which can be faked, hidden, or out of date - it suggests exposure but doesn't confirm a vulnerability.
 - All Nmap scans ran on Kali itself. The Windows check used `Test-NetConnection` (TCP connect only), so it confirms open/closed ports from a separate machine, but gives no service/version detection. All results are only valid for the times shown in the screenshots.
 
 ## 6. Defensive Recommendations
 
 - Never expose a deliberately vulnerable app like DVWA outside an isolated host-only or lab network.
-- Hide version details in the banner (e.g. `ServerTokens Prod` in Apache) and keep the web server patched — exact versions make it easier for attackers to find known issues.
+- Hide version details in the banner (e.g. `ServerTokens Prod` in Apache) and keep the web server patched - exact versions make it easier for attackers to find known issues.
 - Only open the ports you actually need. Closed ports (443, 8080 here) are the expected result for unused services.
 - Check scan results against the machine's own network settings and a second method before reporting a finding.
 
 ## 7. Conclusion
 
-The lab target (DVWA in Docker) was scanned only from my own lab machine. Discovery on the host-only range found three hosts. The service scan showed Apache 2.4.25 (Debian) open on port 80, with ports 443 and 8080 closed. I also demonstrated five active footprinting activities — host discovery, service/version scanning, scan-type comparison, HTTP banner grabbing, and cross-host verification — and showed how a wrong scan range or a SYN scan on the machine's own address can each give misleading results. That's why every finding needs a source, a timestamp, an interpretation, and a confidence level.
+The lab target (DVWA in Docker) was scanned only from my own lab machine. Discovery on the host-only range found three hosts. The service scan showed Apache 2.4.25 (Debian) open on port 80, with ports 443 and 8080 closed. I also demonstrated five active footprinting activities - host discovery, service/version scanning, scan-type comparison, HTTP banner grabbing, and cross-host verification - and showed how a wrong scan range or a SYN scan on the machine's own address can each give misleading results. That's why every finding needs a source, a timestamp, an interpretation, and a confidence level.
