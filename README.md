@@ -12,11 +12,11 @@
 
 This report covers **five active footprinting activities**, each with its own evidence and explanation:
 
-1. **Host discovery scanning** (`nmap -sn`) — §3.2–3.3
-2. **Service/version detection scanning** (`nmap -sV`) — §4.1, §4.3
-3. **Scan-type comparison** (`-sT` connect scan vs `-sS` SYN scan vs `-sV` version scan) — §4.2
-4. **Banner grabbing via HTTP** (`curl -I`) — §4.1, §4.4
-5. **Cross-host verification from a second machine** (ping, `Test-NetConnection`, `curl.exe` from a Windows host) — §4.4
+1. **Host discovery scanning** (`nmap -sn`) — Section 3.2–3.3
+2. **Service/version detection scanning** (`nmap -sV`) — Section 4.1 and Section 4.3
+3. **Scan-type comparison** (`-sT` connect scan vs `-sS` SYN scan vs `-sV` version scan) — Section 4.2
+4. **Banner grabbing via HTTP** (`curl -I`) — Section 4.1 and Section 4.4
+5. **Cross-host verification from a second machine** (ping, `Test-NetConnection`, `curl.exe` from a Windows host) — Section 4.4
 
 ## 1. Objective and Scope
 
@@ -74,7 +74,7 @@ I first ran `nmap -sn` (a host discovery scan) on `192.168.56.0/24`, the example
 ![Figure 8: 256 hosts up in 43.62 seconds — implausible result](evidence/fig08-nmap-sn-256-hosts-43sec.png)
 *Figure 8: End of the same scan: "256 IP addresses (256 hosts up) scanned in 43.62 seconds", an implausible result*
 
-This is a **false positive**, so it wasn't used as real evidence. I've kept it here because it shows why you need to double-check a scan's range against your own address before trusting the result — the corrected scan in §3.3 below is what I actually used.
+This is a **false positive**, so it wasn't used as real evidence. I've kept it here because it shows why you need to double-check a scan's range against your own address before trusting the result — the corrected scan in Section 3.3 below is what I actually used.
 
 ### 3.3 Active Footprinting Activity 1b — Host discovery (correct range)
 
@@ -108,7 +108,7 @@ I ran a `curl`, a discovery scan, and a few `-sV` scans together against `192.16
 ![Figure 12: remaining first-run output — all filtered](evidence/fig12-first-run-all-filtered.png)
 *Figure 12: Remaining first-run output: 80, 443 and 8080 all reported as filtered, contradicting the curl result*
 
-To settle this, I compared scan types directly instead of trusting either result on its own (see §4.2).
+To settle this, I compared scan types directly instead of trusting either result on its own (see Section 4.2).
 
 ### 4.2 Active Footprinting Activity 3 — Comparing scan types
 
@@ -123,7 +123,7 @@ I ran a TCP connect scan (`-sT`), a SYN scan (`-sS`), and a version scan (`-sV`)
 | `-sS -Pn` on 192.168.56.104 | 80, 443, 8080 all filtered (no-response) | **Not trusted:** raw probes to the machine's own IP get no visible reply — a scanning artifact, not a real firewall |
 | `-sV` on 127.0.0.1 | 80 open, Apache httpd 2.4.25 (Debian) | **Trusted for the version**; scanned on loopback, not on 192.168.56.104 |
 
-This clears up the conflict from §4.1: the `-sT` connect scan is the one to trust, and the earlier "filtered" readings from `-sS` were just an artifact of scanning the machine's own address, not a real firewall.
+This clears up the conflict from Section 4.1: the `-sT` connect scan is the one to trust, and the earlier "filtered" readings from `-sS` were just an artifact of scanning the machine's own address, not a real firewall.
 
 ### 4.3 Active Footprinting Activity 2b — Final service scan
 
@@ -193,7 +193,7 @@ All raw files are in [`evidence/scan-output/`](evidence/scan-output/).
 
 ## 5. Part 4: Limitations and Risks
 
-- The attacker and target are the same machine (DVWA in Docker on Kali), so there's no real network path between them — firewall/filtering behaviour isn't like a separate host. The Windows check (§4.4) helps a bit, but only for ports 80, 443 and 8080.
+- The attacker and target are the same machine (DVWA in Docker on Kali), so there's no real network path between them — firewall/filtering behaviour isn't like a separate host. The Windows check (Section 4.4) helps a bit, but only for ports 80, 443 and 8080.
 - The SYN scan reported everything filtered, while the connect scan and curl showed port 80 open. Raw probes to the machine's own address are unreliable, so I treated this as a scanning artifact, not proof of a firewall.
 - The first discovery scan (256 hosts up) was a false positive, caused by scanning a range the machine had no address on. Always check results against your own `ip addr` and `ip route`.
 - The roles of `.1` and `.100` are guesses based on MAC prefixes and common addresses, not confirmed.
